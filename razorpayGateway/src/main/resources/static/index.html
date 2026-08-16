@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartCafe Payments</title>
+
+    <!-- Razorpay Checkout -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Inter, Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                    radial-gradient(circle at top left, #2b2f77 0%, transparent 35%),
+                    radial-gradient(circle at bottom right, #512da8 0%, transparent 35%),
+                    #0b1020;
+
+            color: white;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            padding: 30px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1050px;
+
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+
+            backdrop-filter: blur(20px);
+
+            border-radius: 28px;
+
+            overflow: hidden;
+
+            box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+        }
+
+        /* LEFT */
+
+        .left {
+            padding: 55px;
+
+            background:
+                    linear-gradient(
+                            145deg,
+                            rgba(124, 77, 255, 0.35),
+                            rgba(0, 0, 0, 0.1)
+                    );
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            margin-bottom: 60px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+
+            border-radius: 14px;
+
+            background: #7c4dff;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 24px;
+        }
+
+        .logo h2 {
+            font-size: 22px;
+        }
+
+        .tag {
+            color: #b7b9ff;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .left h1 {
+            font-size: 46px;
+            line-height: 1.1;
+
+            margin-bottom: 20px;
+        }
+
+        .description {
+            color: #c6c8d8;
+
+            line-height: 1.7;
+
+            max-width: 430px;
+
+            margin-bottom: 45px;
+        }
+
+        .features {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+
+            color: #d9dae8;
+        }
+
+        .feature-icon {
+            width: 38px;
+            height: 38px;
+
+            border-radius: 10px;
+
+            background: rgba(124, 77, 255, 0.2);
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* RIGHT */
+
+        .right {
+            padding: 55px;
+
+            background: rgba(255,255,255,0.04);
+        }
+
+        .payment-title {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .payment-subtitle {
+            color: #999db5;
+            margin-bottom: 35px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+
+            margin-bottom: 9px;
+
+            color: #cfd1df;
+
+            font-size: 14px;
+        }
+
+        input,
+        select {
+            width: 100%;
+
+            padding: 15px 16px;
+
+            border-radius: 12px;
+
+            border: 1px solid rgba(255,255,255,0.12);
+
+            background: rgba(0,0,0,0.2);
+
+            color: white;
+
+            outline: none;
+
+            font-size: 15px;
+
+            transition: 0.2s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #7c4dff;
+
+            box-shadow: 0 0 0 3px rgba(124,77,255,0.15);
+        }
+
+        select option {
+            background: #161a2d;
+        }
+
+        .amount-wrapper {
+            position: relative;
+        }
+
+        .currency {
+            position: absolute;
+
+            left: 16px;
+            top: 50%;
+
+            transform: translateY(-50%);
+
+            color: #9fa2b7;
+        }
+
+        #amount {
+            padding-left: 34px;
+        }
+
+        .pay-button {
+            width: 100%;
+
+            border: none;
+
+            padding: 17px;
+
+            border-radius: 13px;
+
+            background: linear-gradient(
+                    135deg,
+                    #7c4dff,
+                    #5e35b1
+            );
+
+            color: white;
+
+            font-size: 16px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            margin-top: 10px;
+
+            transition: all 0.2s;
+        }
+
+        .pay-button:hover {
+            transform: translateY(-2px);
+
+            box-shadow:
+                    0 10px 30px rgba(124,77,255,0.35);
+        }
+
+        .pay-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .secure {
+            text-align: center;
+
+            margin-top: 20px;
+
+            color: #85899f;
+
+            font-size: 13px;
+        }
+
+        /* STATUS */
+
+        .status {
+            display: none;
+
+            margin-top: 22px;
+
+            padding: 16px;
+
+            border-radius: 12px;
+
+            font-size: 14px;
+
+            line-height: 1.5;
+        }
+
+        .status.success {
+            display: block;
+
+            background: rgba(0, 200, 83, 0.12);
+
+            border: 1px solid rgba(0,200,83,0.3);
+
+            color: #69f0ae;
+        }
+
+        .status.error {
+            display: block;
+
+            background: rgba(255, 23, 68, 0.12);
+
+            border: 1px solid rgba(255,23,68,0.3);
+
+            color: #ff8a9b;
+        }
+
+        .status.loading {
+            display: block;
+
+            background: rgba(124,77,255,0.12);
+
+            border: 1px solid rgba(124,77,255,0.3);
+
+            color: #b9a5ff;
+        }
+
+        .payment-details {
+            margin-top: 10px;
+
+            font-size: 12px;
+
+            opacity: 0.8;
+        }
+
+        @media (max-width: 850px) {
+
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .left {
+                padding: 40px;
+            }
+
+            .right {
+                padding: 40px;
+            }
+
+            .left h1 {
+                font-size: 36px;
+            }
+        }
+
+        @media (max-width: 500px) {
+
+            body {
+                padding: 15px;
+            }
+
+            .left,
+            .right {
+                padding: 28px;
+            }
+
+            .left h1 {
+                font-size: 31px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LEFT SIDE -->
+
+    <div class="left">
+
+        <div class="logo">
+
+            <div class="logo-icon">
+                ☕
+            </div>
+
+            <h2>SmartCafe</h2>
+
+        </div>
+
+        <div class="tag">
+            SMART PAYMENT GATEWAY
+        </div>
+
+        <h1>
+            Fast. Secure.<br>
+            Simple payments.
+        </h1>
+
+        <p class="description">
+            Accept payments from your customers using
+            Razorpay Checkout. This payment gateway can
+            later be reused across your other projects.
+        </p>
+
+        <div class="features">
+
+            <div class="feature">
+
+                <div class="feature-icon">
+                    ✓
+                </div>
+
+                <span>
+                    Secure Razorpay Checkout
+                </span>
+
+            </div>
+
+            <div class="feature">
+
+                <div class="feature-icon">
+                    ₹
+                </div>
+
+                <span>
+                    Supports INR payments
+                </span>
+
+            </div>
+
+            <div class="feature">
+
+                <div class="feature-icon">
+                    ⚡
+                </div>
+
+                <span>
+                    Fast payment verification
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- RIGHT SIDE -->
+
+    <div class="right">
+
+        <h2 class="payment-title">
+            Make a Payment
+        </h2>
+
+        <p class="payment-subtitle">
+            Enter payment details to continue
+        </p>
+
+
+        <form id="paymentForm">
+
+            <div class="form-group">
+
+                <label for="amount">
+                    Amount
+                </label>
+
+                <div class="amount-wrapper">
+
+                    <span class="currency">
+                        ₹
+                    </span>
+
+                    <input
+                            type="number"
+                            id="amount"
+                            placeholder="500"
+                            min="1"
+                            step="0.01"
+                            required
+                    >
+
+                </div>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="currency">
+                    Currency
+                </label>
+
+                <select id="currency">
+
+                    <option value="INR">
+                        INR - Indian Rupee
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="receipt">
+                    Receipt ID
+                </label>
+
+                <input
+                        type="text"
+                        id="receipt"
+                        placeholder="cafe_order_001"
+                        required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="customerName">
+                    Customer Name
+                </label>
+
+                <input
+                        type="text"
+                        id="customerName"
+                        placeholder="Adarsh"
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="customerEmail">
+                    Email
+                </label>
+
+                <input
+                        type="email"
+                        id="customerEmail"
+                        placeholder="customer@example.com"
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="customerPhone">
+                    Phone
+                </label>
+
+                <input
+                        type="tel"
+                        id="customerPhone"
+                        placeholder="+919876543210"
+                >
+
+            </div>
+
+
+            <button
+                    type="submit"
+                    class="pay-button"
+                    id="payButton"
+            >
+
+                Pay Securely
+
+            </button>
+
+        </form>
+
+
+        <div
+                id="status"
+                class="status"
+        ></div>
+
+
+        <div class="secure">
+
+            🔒 Secured by Razorpay
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    /*
+     * IMPORTANT
+     *
+     * Put your Razorpay TEST KEY ID here.
+     *
+     * Example:
+     *
+     * const RAZORPAY_KEY_ID = "rzp_test_xxxxxxxxx";
+     *
+     * NEVER put your Razorpay KEY SECRET here.
+     */
+
+    const RAZORPAY_KEY_ID = "rzp_test_TQ9wQdf4lyY9Sg";
+
+
+    const paymentForm =
+        document.getElementById("paymentForm");
+
+    const payButton =
+        document.getElementById("payButton");
+
+    const statusBox =
+        document.getElementById("status");
+
+
+    function showStatus(message, type) {
+
+        statusBox.className = "status " + type;
+
+        statusBox.innerHTML = message;
+
+    }
+
+
+    paymentForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+
+        const amount =
+            document.getElementById("amount").value;
+
+        const currency =
+            document.getElementById("currency").value;
+
+        const receipt =
+            document.getElementById("receipt").value;
+
+        const customerName =
+            document.getElementById("customerName").value;
+
+        const customerEmail =
+            document.getElementById("customerEmail").value;
+
+        const customerPhone =
+            document.getElementById("customerPhone").value;
+
+
+        if (!amount || Number(amount) <= 0) {
+
+            showStatus(
+                "Please enter a valid amount.",
+                "error"
+            );
+
+            return;
+        }
+
+
+        payButton.disabled = true;
+
+        payButton.innerText =
+            "Creating Order...";
+
+
+        showStatus(
+            "Creating your Razorpay order...",
+            "loading"
+        );
+
+
+        try {
+
+            /*
+             * STEP 1
+             *
+             * Call your Spring Boot backend.
+             */
+
+            const response = await fetch(
+                "/create-order",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        amount: amount,
+
+                        currency: currency,
+
+                        receipt: receipt
+
+                    })
+
+                }
+            );
+
+
+            if (!response.ok) {
+
+                const errorText =
+                    await response.text();
+
+                throw new Error(errorText);
+
+            }
+
+
+            /*
+             * Your backend currently returns
+             * ResponseEntity<String>.
+             *
+             * That String should contain the
+             * Razorpay Order JSON.
+             */
+
+            const order =
+                await response.json();
+
+
+            console.log(
+                "Created Razorpay Order:",
+                order
+            );
+
+
+            /*
+             * STEP 2
+             *
+             * Open Razorpay Checkout.
+             */
+
+            const options = {
+
+                key: RAZORPAY_KEY_ID,
+
+                amount: order.amount,
+
+                currency: order.currency,
+
+                name: "SmartCafe",
+
+                description:
+                    "SmartCafe Payment",
+
+                order_id: order.id,
+
+
+                prefill: {
+
+                    name: customerName,
+
+                    email: customerEmail,
+
+                    contact: customerPhone
+
+                },
+
+
+                theme: {
+
+                    color: "#7c4dff"
+
+                },
+
+
+                modal: {
+
+                    confirm_close: true
+
+                },
+
+
+                handler: async function(paymentResponse) {
+
+                    console.log(
+                        "Razorpay Response:",
+                        paymentResponse
+                    );
+
+
+                    showStatus(
+                        "Payment received. Verifying payment...",
+                        "loading"
+                    );
+
+
+                    /*
+                     * STEP 3
+                     *
+                     * Send Razorpay payment details
+                     * to Spring Boot.
+                     */
+
+                    try {
+
+                        const verifyResponse =
+                            await fetch(
+                                "/verify-signature",
+                                {
+                                    method: "POST",
+
+                                    headers: {
+                                        "Content-Type":
+                                            "application/json"
+                                    },
+
+                                    body: JSON.stringify({
+
+                                        razorpay_order_id:
+                                        paymentResponse.razorpay_order_id,
+
+                                        razorpay_payment_id:
+                                        paymentResponse.razorpay_payment_id,
+
+                                        razorpay_signature:
+                                        paymentResponse.razorpay_signature
+
+                                    })
+
+                                }
+                            );
+
+
+                        const verifyResult =
+                            await verifyResponse.json();
+
+
+                        if (
+                            verifyResponse.ok &&
+                            verifyResult.status === "success"
+                        ) {
+
+                            showStatus(
+
+                                `
+                                <strong>
+                                    Payment Successful ✓
+                                </strong>
+
+                                <div class="payment-details">
+
+                                    Payment ID:
+                                    ${paymentResponse.razorpay_payment_id}
+
+                                    <br>
+
+                                    Order ID:
+                                    ${paymentResponse.razorpay_order_id}
+
+                                </div>
+                                `,
+
+                                "success"
+                            );
+
+                        } else {
+
+                            showStatus(
+                                "Payment verification failed. Do not treat this order as paid.",
+                                "error"
+                            );
+
+                        }
+
+
+                    } catch (error) {
+
+                        console.error(error);
+
+                        showStatus(
+                            "Payment completed, but verification failed. Check your backend.",
+                            "error"
+                        );
+
+                    }
+
+
+                    payButton.disabled = false;
+
+                    payButton.innerText =
+                        "Pay Securely";
+
+                },
+
+
+                modal: {
+
+                    ondismiss: function() {
+
+                        showStatus(
+                            "Payment window closed.",
+                            "error"
+                        );
+
+                        payButton.disabled = false;
+
+                        payButton.innerText =
+                            "Pay Securely";
+
+                    }
+
+                }
+
+            };
+
+
+            const razorpay =
+                new Razorpay(options);
+
+
+            razorpay.on(
+                "payment.failed",
+                function(response) {
+
+                    console.error(
+                        "Payment failed:",
+                        response.error
+                    );
+
+
+                    showStatus(
+
+                        `
+                        <strong>
+                            Payment Failed
+                        </strong>
+
+                        <div class="payment-details">
+
+                            ${response.error.description || "Payment could not be completed."}
+
+                        </div>
+                        `,
+
+                        "error"
+                    );
+
+
+                    payButton.disabled = false;
+
+                    payButton.innerText =
+                        "Try Again";
+
+                }
+            );
+
+
+            /*
+             * IMPORTANT:
+             *
+             * open() must be triggered as part
+             * of the user's payment action.
+             */
+
+            razorpay.open();
+
+
+        } catch (error) {
+
+            console.error(error);
+
+
+            showStatus(
+
+                `
+                <strong>
+                    Could not create order
+                </strong>
+
+                <div class="payment-details">
+                    ${error.message}
+                </div>
+                `,
+
+                "error"
+            );
+
+
+            payButton.disabled = false;
+
+            payButton.innerText =
+                "Pay Securely";
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
